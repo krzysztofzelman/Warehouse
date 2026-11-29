@@ -1,4 +1,4 @@
-namespace MagazynWeb;
+namespace WarehouseWeb;
 
 public static class Lang
 {
@@ -13,9 +13,9 @@ public static class Lang
         { "Dispatch", "Wydaj" },
         { "Cancel", "Anuluj" },
         { "Loading", "Ładowanie..." },
-        { "Name", "Nazwa" },
+        { "Name", "Name" },
         { "Quantity", "Ilość" },
-        { "Price", "Cena" },
+        { "Price", "Price" },
         { "Search", "Szukana nazwa" },
         { "Value", "Wartość" },
         { "Actions", "Akcje" },
@@ -23,7 +23,7 @@ public static class Lang
         { "TotalQuantity", "Liczba sztuk" },
         { "TotalItems", "Liczba pozycji" },
         { "Warehouse", "Magazyn" },
-        { "Batches", "Partie" },
+        { "Batches", "Batches" },
         { "BatchNo", "Nr partii" },
         { "ItemId", "Id artykułu" },
         { "Item", "Artykuł" },

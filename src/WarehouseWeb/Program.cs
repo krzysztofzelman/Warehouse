@@ -1,4 +1,4 @@
-using MagazynWeb.Components;
+using WarehouseWeb.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -21,12 +21,12 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-string cs = builder.Configuration.GetConnectionString("MagazynDb");
+string cs = builder.Configuration.GetConnectionString("WarehouseDb");
 using (SqliteConnection connection = new SqliteConnection(cs))
 {
     connection.Open();
     SqliteCommand command = connection.CreateCommand();
-    command.CommandText = "CREATE TABLE IF NOT EXISTS Partie (Id INTEGER PRIMARY KEY AUTOINCREMENT, PrzedmiotId INTEGER, Ilosc INTEGER, Cena REAL, Data TEXT, Status TEXT, BatchNumber TEXT)";
+    command.CommandText = "CREATE TABLE IF NOT EXISTS Batches (Id INTEGER PRIMARY KEY AUTOINCREMENT, ItemId INTEGER, Quantity INTEGER, Price REAL, Date TEXT, Status TEXT, BatchNumber TEXT)";
     command.ExecuteNonQuery();
 }
 

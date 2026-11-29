@@ -16,26 +16,26 @@ public class BatchController : ControllerBase
     public List<Batch> GetBatches()
     {
         List<Batch> lista = new List<Batch>();
-        string connectionString = _configuration.GetConnectionString("MagazynDb");
+        string connectionString = _configuration.GetConnectionString("WarehouseDb");
 
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
             SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT Partie.Id, Partie.PrzedmiotId, Przedmioty.Nazwa, Partie.Ilosc," +
-                " Partie.Cena, Partie.Data, Partie.Status, Partie.BatchNumber FROM Partie JOIN Przedmioty" +
-                " ON Partie.PrzedmiotId = Przedmioty.Id";
+            command.CommandText = "SELECT Batches.Id, Batches.ItemId, Items.Name, Batches.Quantity," +
+                " Batches.Price, Batches.Date, Batches.Status, Batches.BatchNumber FROM Batches JOIN Items" +
+                " ON Batches.ItemId = Items.Id";
             SqliteDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
                 lista.Add(new Batch
                 {
                     Id = Convert.ToInt32(reader["Id"]),
-                    ItemId = Convert.ToInt32(reader["PrzedmiotId"]),
-                    Name = Convert.ToString(reader["Nazwa"]) ?? "",
-                    Quantity = Convert.ToInt32(reader["Ilosc"]),
-                    Price = Convert.ToDecimal(reader["Cena"]),
-                    Date = Convert.ToString(reader["Data"]),
+                    ItemId = Convert.ToInt32(reader["ItemId"]),
+                    Name = Convert.ToString(reader["Name"]) ?? "",
+                    Quantity = Convert.ToInt32(reader["Quantity"]),
+                    Price = Convert.ToDecimal(reader["Price"]),
+                    Date = Convert.ToString(reader["Date"]),
                     Status = Convert.ToString(reader["Status"]),
                     BatchNumber = Convert.ToString(reader["BatchNumber"]) ?? ""
                 });
@@ -46,17 +46,17 @@ public class BatchController : ControllerBase
     [HttpPost]
     public void AddBatch(Batch batch)
     {
-        string connectionString = _configuration.GetConnectionString("MagazynDb");
+        string connectionString = _configuration.GetConnectionString("WarehouseDb");
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
             SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "INSERT INTO Partie (PrzedmiotId, Ilosc, Cena, Data, Status, BatchNumber)" +
-                " VALUES (@PrzedmiotId, @Ilosc, @Cena, @Data, @Status, @BatchNumber)";
-            command.Parameters.AddWithValue("@PrzedmiotId", batch.ItemId);
-            command.Parameters.AddWithValue("@Ilosc", batch.Quantity);
-            command.Parameters.AddWithValue("@Cena", batch.Price);
-            command.Parameters.AddWithValue("@Data", batch.Date);
+            command.CommandText = "INSERT INTO Batches (ItemId, Quantity, Price, Date, Status, BatchNumber)" +
+                " VALUES (@ItemId, @Quantity, @Price, @Date, @Status, @BatchNumber)";
+            command.Parameters.AddWithValue("@ItemId", batch.ItemId);
+            command.Parameters.AddWithValue("@Quantity", batch.Quantity);
+            command.Parameters.AddWithValue("@Price", batch.Price);
+            command.Parameters.AddWithValue("@Date", batch.Date);
             command.Parameters.AddWithValue("@Status", batch.Status);
             command.Parameters.AddWithValue("@BatchNumber", batch.BatchNumber);
             command.ExecuteNonQuery();
@@ -65,17 +65,17 @@ public class BatchController : ControllerBase
     [HttpPut("{id}")]
     public void UpdateBatch(int id, Batch batch)
     {
-        string connectionString = _configuration.GetConnectionString("MagazynDb");
+        string connectionString = _configuration.GetConnectionString("WarehouseDb");
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
             SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "UPDATE Partie SET PrzedmiotId=@PrzedmiotId, Ilosc=@Ilosc, Cena=@Cena, Data=@Data, Status=@Status, BatchNumber=@BatchNumber WHERE Id=@Id";
+            command.CommandText = "UPDATE Batches SET ItemId=@ItemId, Quantity=@Quantity, Price=@Price, Date=@Date, Status=@Status, BatchNumber=@BatchNumber WHERE Id=@Id";
             command.Parameters.AddWithValue("@Id", id);
-            command.Parameters.AddWithValue("@PrzedmiotId", batch.ItemId);
-            command.Parameters.AddWithValue("@Ilosc", batch.Quantity);
-            command.Parameters.AddWithValue("@Cena", batch.Price);
-            command.Parameters.AddWithValue("@Data", batch.Date);
+            command.Parameters.AddWithValue("@ItemId", batch.ItemId);
+            command.Parameters.AddWithValue("@Quantity", batch.Quantity);
+            command.Parameters.AddWithValue("@Price", batch.Price);
+            command.Parameters.AddWithValue("@Date", batch.Date);
             command.Parameters.AddWithValue("@Status", batch.Status);
             command.Parameters.AddWithValue("@BatchNumber", batch.BatchNumber);
             command.ExecuteNonQuery();
@@ -84,12 +84,12 @@ public class BatchController : ControllerBase
     [HttpDelete("{id}")]
     public void DeleteBatch(int id)
     {
-        string connectionString = _configuration.GetConnectionString("MagazynDb");
+        string connectionString = _configuration.GetConnectionString("WarehouseDb");
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
             SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "DELETE FROM Partie WHERE Id=@Id";
+            command.CommandText = "DELETE FROM Batches WHERE Id=@Id";
             command.Parameters.AddWithValue("@Id", id);
             command.ExecuteNonQuery();
         }
@@ -97,32 +97,32 @@ public class BatchController : ControllerBase
     [HttpPost("wydanie")]
     public IActionResult Wydanie(DispatchRequest request)
     {
-        string connectionString = _configuration.GetConnectionString("MagazynDb");
+        string connectionString = _configuration.GetConnectionString("WarehouseDb");
 
-        // 1. parking: przeczytaj partie artykułu (najstarsza pierwsza)
+        // 1. read the item batches (oldest first)
         List<int> batchIds = new List<int>();
         List<int> batchSizes = new List<int>();
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
             SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT Id, Ilosc FROM Partie WHERE PrzedmiotId = @itemId AND Ilosc > 0 ORDER BY Id ASC";
+            command.CommandText = "SELECT Id, Quantity FROM Batches WHERE ItemId = @itemId AND Quantity > 0 ORDER BY Id ASC";
             command.Parameters.AddWithValue("@itemId", request.ItemId);
             SqliteDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
                 batchIds.Add(Convert.ToInt32(reader["Id"]));
-                batchSizes.Add(Convert.ToInt32(reader["Ilosc"]));
+                batchSizes.Add(Convert.ToInt32(reader["Quantity"]));
             }
         }
 
-        // 2. sprawdź, czy w ogóle jest dość towaru
+        // 2. check there is enough stock at all
         int total = 0;
         foreach (int size in batchSizes) total += size;
         if (total < request.Quantity)
-            return BadRequest("Za mało towaru w magazynie");
+            return BadRequest("Not enough stock in the warehouse");
 
-        // 3. wydaj z najstarszych partii (FIFO)
+        // 3. issue from the oldest batches (FIFO)
         int remaining = request.Quantity;
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
@@ -132,7 +132,7 @@ public class BatchController : ControllerBase
                 if (batchSizes[i] <= remaining)
                 {
                     SqliteCommand command = connection.CreateCommand();
-                    command.CommandText = "UPDATE Partie SET Ilosc = 0, Status = 'Wydane' WHERE Id = @batchId";
+                    command.CommandText = "UPDATE Batches SET Quantity = 0, Status = 'Issued' WHERE Id = @batchId";
                     command.Parameters.AddWithValue("@batchId", batchIds[i]);
                     command.ExecuteNonQuery();
                     remaining -= batchSizes[i];
@@ -141,7 +141,7 @@ public class BatchController : ControllerBase
                 {
 
                     SqliteCommand command = connection.CreateCommand();
-                    command.CommandText = "UPDATE Partie SET Ilosc = Ilosc - @take WHERE Id = @batchId";
+                    command.CommandText = "UPDATE Batches SET Quantity = Quantity - @take WHERE Id = @batchId";
                     command.Parameters.AddWithValue("@take", remaining);
                     command.Parameters.AddWithValue("@batchId", batchIds[i]);
                     command.ExecuteNonQuery();
@@ -150,12 +150,12 @@ public class BatchController : ControllerBase
             }
         }
 
-        // 4. zmniejsz stan artykułu
+        // 4. decrease the item quantity
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
             SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "UPDATE Przedmioty SET Ilosc = Ilosc - @quantity WHERE Id = @itemId";
+            command.CommandText = "UPDATE Items SET Quantity = Quantity - @quantity WHERE Id = @itemId";
             command.Parameters.AddWithValue("@quantity", request.Quantity);
             command.Parameters.AddWithValue("@itemId", request.ItemId);
             command.ExecuteNonQuery();

@@ -1,7 +1,7 @@
-# Magazyn — wdrożenie na VPS (mapa)
+# Warehouse — wdrożenie na VPS (mapa)
 
-Stan sprawdzony **2026-11-17**: repo `Magazyn`, commit `b7ae6b0`, drzewo czyste.
-Cel: `https://magazyn.kzelman.pl` — strona `MagazynWeb` + API `MagazynApi` w dwóch kontenerach, baza `magazyn.db` w wolumenie.
+Stan sprawdzony **2026-11-17**: repo `Warehouse`, commit `b7ae6b0`, drzewo czyste.
+Cel: `https://magazyn.kzelman.pl` — strona `WarehouseWeb` + API `WarehouseApi` w dwóch kontenerach, baza `warehouse.db` w wolumenie.
 
 ---
 
@@ -13,53 +13,53 @@ Cel: `https://magazyn.kzelman.pl` — strona `MagazynWeb` + API `MagazynApi` w d
 
 | plik | linie |
 |---|---|
-| `src\MagazynWeb\Components\Pages\Home.razor` | 104, 152, 159, 165, 168, 175, 176 |
-| `src\MagazynWeb\Components\Pages\Batches.razor` | 133, 146, 154, 186, 201 |
+| `src\WarehouseWeb\Components\Pages\Home.razor` | 104, 152, 159, 165, 168, 175, 176 |
+| `src\WarehouseWeb\Components\Pages\Batches.razor` | 133, 146, 154, 186, 201 |
 
-`src\MagazynWeb\Program.cs` ma `builder.Services.AddHttpClient();` — bez `BaseAddress`.
+`src\WarehouseWeb\Program.cs` ma `builder.Services.AddHttpClient();` — bez `BaseAddress`.
 
 **Dlaczego to blokuje:** w kontenerze `localhost` znaczy „ten sam kontener". Strona
-w kontenerze `magazyn-web` pod `localhost:5109` nie znajdzie API z kontenera `magazyn-api`.
+w kontenerze `warehouse-web` pod `localhost:5109` nie znajdzie API z kontenera `warehouse-api`.
 
 **Naprawa — ten sam wzorzec co w Shopie, Dzień 20:**
 
-1. `src\MagazynWeb\appsettings.json` → `"ApiUrl": "http://localhost:5109"`
+1. `src\WarehouseWeb\appsettings.json` → `"ApiUrl": "http://localhost:5109"`
 2. `Program.cs` →
    ```csharp
    var apiUrl = builder.Configuration["ApiUrl"] ?? "http://localhost:5109";
    builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(apiUrl) });
    ```
 3. w `.razor` zdjąć prefiks z 12 linii, zostaje sam koniec adresu:
-   `"api/przedmioty"`, `$"api/przedmioty/{item.Id}"`, `"api/Batch"`, `$"api/Batch/{editedId}"`, `"api/Batch/wydanie"`.
-4. w `docker-compose.yml` dla usługi strony: `ApiUrl: http://magazyn-api:8080`
+   `"api/items"`, `$"api/items/{item.Id}"`, `"api/Batch"`, `$"api/Batch/{editedId}"`, `"api/Batch/wydanie"`.
+4. w `docker-compose.yml` dla usługi strony: `ApiUrl: http://warehouse-api:8080`
    (nazwa usługi z compose = nazwa hosta w sieci Dockera).
 
-To jest **jednocześnie** punkt „DI HttpClient" z kolejki Magazynu — jedna robota, dwa cele.
+To jest **jednocześnie** punkt „DI HttpClient" z kolejki Warehouse — jedna robota, dwa cele.
 
 ### 1.2 Connection string wskazuje ścieżkę Windows
 
-`src\MagazynApi\appsettings.json`:
+`src\WarehouseApi\appsettings.json`:
 
 ```json
-"MagazynDb": "Data Source=D:\\Dane\\Projekty\\Nauka C#\\Magazyn\\data\\magazyn.db"
+"WarehouseDb": "Data Source=D:\\Dane\\Projekty\\Nauka C#\\Warehouse\\data\\warehouse.db"
 ```
 
-Na Linuksie nie ma `D:\`. **Naprawa:** `Data Source=/app/data/magazyn.db` + wolumen w compose.
+Na Linuksie nie ma `D:\`. **Naprawa:** `Data Source=/app/data/warehouse.db` + wolumen w compose.
 
 ### 1.3 Brak Dockera — 0 plików
 
-Sprawdzone globem w całym `Magazyn\`: **nie ma** `Dockerfile`, `docker-compose.yml`, `.dockerignore`.
+Sprawdzone globem w całym `Warehouse\`: **nie ma** `Dockerfile`, `docker-compose.yml`, `.dockerignore`.
 
-Potrzebne: 2 × `Dockerfile` (`MagazynApi`, `MagazynWeb`), 1 × `docker-compose.yml`, `.dockerignore`
+Potrzebne: 2 × `Dockerfile` (`WarehouseApi`, `WarehouseWeb`), 1 × `docker-compose.yml`, `.dockerignore`
 i nazwany wolumen na bazę. To boilerplate — wzór leży w `Shop\`. Nie ma czego uczyć się na pamięć.
 
 ### 1.4 Baza nie pojedzie z gitem
 
 `.gitignore` ma `*.db`, `*.db-shm`, `*.db-wal` ⇒ `git clone` na serwerze **nie przyniesie**
-`data\magazyn.db` (16 384 B). Trzeba wgrać plik albo założyć pustą bazę:
+`data\warehouse.db` (16 384 B). Trzeba wgrać plik albo założyć pustą bazę:
 
 ```
-scp -i "%USERPROFILE%\.ssh\vps_magazyn" -P 2022 "D:\Dane\Projekty\Nauka C#\Magazyn\data\magazyn.db" root@31.3.218.196:/root/magazyn/data/
+scp -i "%USERPROFILE%\.ssh\vps_magazyn" -P 2022 "D:\Dane\Projekty\Nauka C#\Warehouse\data\warehouse.db" root@31.3.218.196:/root/warehouse/data/
 ```
 
 (`scp` bierze `-P`, `ssh` bierze `-p`.)
@@ -118,17 +118,17 @@ więc wystawiamy tylko port strony.
 
 1. `ApiUrl` w `appsettings.json` + `BaseAddress` w `Program.cs`
 2. 12 linii w `.razor` bez prefiksu → test lokalnie `Ctrl+F5`, `http://localhost:5008`
-3. connection string → `/app/data/magazyn.db`
+3. connection string → `/app/data/warehouse.db`
 4. 2 × `Dockerfile` + `docker-compose.yml` + `.dockerignore` → lokalnie
    `docker compose up -d --build` → test na hoście
-5. commit + push → na serwerze `git clone` do `/root/magazyn`, `scp` bazy,
+5. commit + push → na serwerze `git clone` do `/root/warehouse`, `scp` bazy,
    `docker compose up -d --build`
 
 **Sesja B — nginx:**
 
 6. `proxy_pass` zamiast `return 404` + WebSockety
 7. `nginx -t` → `systemctl reload nginx`
-8. test: `https://magazyn.kzelman.pl` → tabela artykułów, `/partie` → partie
+8. test: `https://magazyn.kzelman.pl` → tabela artykułów, `/batches` → partie
 
 **Kolejność ma znaczenie:** najpierw kod, potem kontenery. Odwrotnie debugujesz dwie rzeczy
 naraz — czy kontener wstał, i czy strona znajduje API.
@@ -144,12 +144,12 @@ naraz — czy kontener wstał, i czy strona znajduje API.
 - **Porty na hoście** wiązać do `127.0.0.1`, nie `0.0.0.0` (tak jak Shop) — inaczej port
   omija `ufw`.
 - **Dwa logowania** — SSH na serwer (klucz `vps_magazyn`, port 2022) to co innego niż
-  wejście do aplikacji; Magazyn nie ma logowania, więc nic tu nie trzeba pamiętać.
+  wejście do aplikacji; Warehouse nie ma logowania, więc nic tu nie trzeba pamiętać.
 
 ---
 
 ## 6. Kiedy wracamy
 
-Po zamknięciu `foreach` vs `while` w `ShoppingList` (jego własny kod, nie Magazyn).
-Pierwsze 5 minut sesji A: `Ctrl+F5` na `Magazyn.slnx` i sprawdzenie, czy `http://localhost:5008`
-pokazuje artykuły, a `/partie` — partie z `data\magazyn.db`.
+Po zamknięciu `foreach` vs `while` w `ShoppingList` (jego własny kod, nie Warehouse).
+Pierwsze 5 minut sesji A: `Ctrl+F5` na `Warehouse.slnx` i sprawdzenie, czy `http://localhost:5008`
+pokazuje artykuły, a `/batches` — partie z `data\warehouse.db`.

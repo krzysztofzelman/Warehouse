@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MagazynShared\MagazynShared.csproj" />
+    <ProjectReference Include="..\WarehouseShared\WarehouseShared.csproj" />
   </ItemGroup>
 
 </Project>

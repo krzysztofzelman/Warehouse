@@ -1,9 +1,9 @@
 # Słowniczek Batches.razor (EN → PL)
 
-Ściąga do czytania strony `/partie`. Gdy nieznane słowo zablokuje czytanie → zerknij tutaj.
+Ściąga do czytania strony `/batches`. Gdy nieznane słowo zablokuje czytanie → zerknij tutaj.
 Słowa oznaczone ✅ już znasz (używałeś(-aś) ich bez tłumaczenia) — pomijaj.
 
-> Plik: `MagazynWeb\Components\Pages\Batches.razor` (218 linii). Mapa pięter w notatkach (Dzień 26).
+> Plik: `WarehouseWeb\Components\Pages\Batches.razor` (218 linii). Mapa pięter w notatkach (Dzień 26).
 
 ## Piętro 0 — Dach
 | Słowo | Po polsku (rola w pliku) |

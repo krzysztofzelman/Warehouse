@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="src/MagazynApi/MagazynApi.csproj" />
-  <Project Path="src/MagazynShared/MagazynShared.csproj" />
-  <Project Path="src/MagazynWeb/MagazynWeb.csproj" />
-</Solution>

@@ -1,15 +1,15 @@
-# MAPA PROJEKTU — Magazyn
+# MAPA PROJEKTU — Warehouse
 
-> ⚠️ **2026-11-16 — konsola odłączona:** `Magazyn.Console` to teraz osobny projekt
-> w `D:\Dane\Projekty\Nauka C#\MagazynConsole\` z własną bazą. Diagram poniżej pokazuje
-> stan sprzed podziału; API i strona nadal dzielą `Magazyn\data\magazyn.db`.
+> ⚠️ **2026-11-16 — konsola odłączona:** `Warehouse.Console` to teraz osobny projekt
+> w `D:\Dane\Projekty\Nauka C#\WarehouseConsole\` z własną bazą. Diagram poniżej pokazuje
+> stan sprzed podziału; API i strona nadal dzielą `Warehouse\data\warehouse.db`.
 
 > Jedna baza, trzy fronty. Kod czyta się PO WZORACH (piosenkach), nie po słowach.
 > Nie znasz pliku? Szukaj, KTÓRA piosenka w nim gra.
 
 ```
       KONSOLA                      API (kuchnia)                 STRONA (sala)
-  Magazyn — stara kasa        MagazynApi — port 5109        MagazynWeb — port 5008
+  Konsola — stara kasa        WarehouseApi — port 5109        WarehouseWeb — port 5008
 
   Program.cs                  Program.cs (start)            Home.razor      → przedmioty (/)
   menu: 1-5 CRUD              Controllers\                  Batches.razor   → partie (/partie)
@@ -20,7 +20,7 @@
           │                            │                            │
           └──────────┬─────────────────┴─────────────┬──────────────┘
                      ▼                               ▼
-              JEDNA BAZA (SQLite):  Magazyn\magazyn.db
+              JEDNA BAZA (SQLite):  Warehouse\warehouse.db
               ┌─────────────────────────────────────────────┐
               │ Przedmioty = stan:  co jest TERAZ (1 wiersz/artykuł) │
               │ Partie     = dziennik: skąd się wzięło (1 wiersz/dostawa) │
@@ -36,7 +36,7 @@
 | wydanie towaru (WZ)       | Batches.razor `Dispatch()` | `POST /api/Batch/wydanie` |
 | logika FIFO               | BatchController.cs `Wydanie` | `ORDER BY Id ASC` |
 | tłumaczenie przycisku     | Lang.cs                   | klucz np. `"Dispatch"` |
-| stan magazynu             | Home.razor / `/api/przedmioty` | tabela przedmiotów |
+| stan magazynu             | Home.razor / `/api/items` | tabela przedmiotów |
 
 ## Piosenki (wzorce — ucz się TYCH, nie słów)
 
@@ -71,12 +71,12 @@ DÓŁ pliku  = LOGIKA (@code): zmienne → OnInitializedAsync → metody (Dodaj,
 | Objaw                        | Przyczyna            | Fix |
 |------------------------------|----------------------|-----|
 | czerwone w VS                | kompilator: plik + linia (kliknij 2× na błąd) | popraw |
-| strona pusta / „Loading"      | API nie działa       | `netstat -ano \| findstr :5109` → odpal `dotnet run` w MagazynApi |
+| strona pusta / „Loading"      | API nie działa       | `netstat -ano \| findstr :5109` → odpal `dotnet run` w WarehouseApi |
 | „nie ma zmian" po zmianie kodu | stary proces / stara karta | Ctrl+F5 (przeglądarka) + restart |
 | „Nazwa X nie istnieje"       | brakuje deklaracji (np. pole `status`) | dodaj linię pola w @code |
 
 ## Skróty dnia
 
 - **Ctrl+F5** = startuj wszystko (API + strona), **Ctrl+S** = zapisz, **Ctrl+Z** = cofnij
-- Przełącznik PL|EN w pasku u góry; trasy: strona = `/partie`, API = `/api/Batch`, `/api/przedmioty`
+- Przełącznik PL|EN w pasku u góry; trasy: strona = `/batches`, API = `/api/Batch`, `/api/items`
 - Warnings (żółte CS860x) = „lód na jezdni" — nie blokują, zostawiamy

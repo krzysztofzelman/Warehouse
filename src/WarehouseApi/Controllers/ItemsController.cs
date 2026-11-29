@@ -3,83 +3,83 @@ using Microsoft.Data.Sqlite;
 
 [ApiController]
 [Route("api/[controller]")]
-public class PrzedmiotyController : ControllerBase
+public class ItemsController : ControllerBase
 {
     private readonly IConfiguration _config;
 
-    public PrzedmiotyController(IConfiguration config)
+    public ItemsController(IConfiguration config)
     {
         _config = config;
     }
 
     [HttpGet]
-    public List<Item> GetPrzedmioty() // GET: api/przedmioty
+    public List<Item> GetItems() // GET: api/items
     {
         List<Item> lista = new List<Item>();
-        string connectionString = _config.GetConnectionString("MagazynDb");
+        string connectionString = _config.GetConnectionString("WarehouseDb");
 
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
             SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT Id, Nazwa, Ilosc, Cena FROM Przedmioty";
+            command.CommandText = "SELECT Id, Name, Quantity, Price FROM Items";
             SqliteDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
                 lista.Add(new Item
                 {
                     Id = Convert.ToInt32(reader["Id"]),
-                    Name = Convert.ToString(reader["Nazwa"]) ?? "",
-                    Quantity = Convert.ToInt32(reader["Ilosc"]),
-                    Price = Convert.ToDecimal(reader["Cena"])
+                    Name = Convert.ToString(reader["Name"]) ?? "",
+                    Quantity = Convert.ToInt32(reader["Quantity"]),
+                    Price = Convert.ToDecimal(reader["Price"])
                 });
             }
         }
         return lista;
     }
     [HttpPost]
-    public void DodajPrzedmiot(Item nowy) // POST: api/przedmioty
+    public void AddItem(Item nowy) // POST: api/items
     {
-        string connectionString = _config.GetConnectionString("MagazynDb");
+        string connectionString = _config.GetConnectionString("WarehouseDb");
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
             SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "INSERT INTO Przedmioty (Nazwa, Ilosc, Cena) VALUES (@Nazwa, @Ilosc, @Cena)";
-            command.Parameters.AddWithValue("@Nazwa", nowy.Name);
-            command.Parameters.AddWithValue("@Ilosc", nowy.Quantity);
-            command.Parameters.AddWithValue("@Cena", nowy.Price);
+            command.CommandText = "INSERT INTO Items (Name, Quantity, Price) VALUES (@Name, @Quantity, @Price)";
+            command.Parameters.AddWithValue("@Name", nowy.Name);
+            command.Parameters.AddWithValue("@Quantity", nowy.Quantity);
+            command.Parameters.AddWithValue("@Price", nowy.Price);
             command.ExecuteNonQuery();
         }
     }
 
     [HttpPut("{id}")]
-    public void EdytujPrzedmiot(int id, Item nowy) // PUT: api/przedmioty/5
+    public void UpdateItem(int id, Item nowy) // PUT: api/items/5
     {
-        string connectionString = _config.GetConnectionString("MagazynDb");
+        string connectionString = _config.GetConnectionString("WarehouseDb");
 
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
             SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "UPDATE Przedmioty SET Nazwa =@Nazwa, Ilosc = @Ilosc, Cena = @Cena WHERE Id = @Id";
+            command.CommandText = "UPDATE Items SET Name =@Name, Quantity = @Quantity, Price = @Price WHERE Id = @Id";
             command.Parameters.AddWithValue("@Id", id);
-            command.Parameters.AddWithValue("@Nazwa", nowy.Name);
-            command.Parameters.AddWithValue("@Ilosc", nowy.Quantity);
-            command.Parameters.AddWithValue("@Cena", nowy.Price);
+            command.Parameters.AddWithValue("@Name", nowy.Name);
+            command.Parameters.AddWithValue("@Quantity", nowy.Quantity);
+            command.Parameters.AddWithValue("@Price", nowy.Price);
             command.ExecuteNonQuery();
         }
     }
 
     [HttpDelete("{id}")]
-    public void UsunPrzedmiot(int id)
+    public void DeleteItem(int id)
     {
-        string connectionString = _config.GetConnectionString("MagazynDb");
+        string connectionString = _config.GetConnectionString("WarehouseDb");
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
             SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "DELETE FROM Przedmioty WHERE Id = @Id";
+            command.CommandText = "DELETE FROM Items WHERE Id = @Id";
             command.Parameters.AddWithValue("@Id", id);
             command.ExecuteNonQuery();
         }
