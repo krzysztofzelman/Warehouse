@@ -89,6 +89,15 @@ certbot certonly --webroot -w /var/www/certbot -d warehouse.kzelman.pl
 #    ssl_certificate_key /etc/letsencrypt/live/warehouse.kzelman.pl/privkey.pem;
 ```
 
+Gotowe pliki leżą w `docs\nginx\` — wysyła się je `scp`, nie heredocem (wklejka
+wielolinijkowa do SSH się urywa):
+
+| Plik w repo | Trafia na serwer jako |
+|---|---|
+| `docs\nginx\warehouse.kzelman.pl.http-only` | `/etc/nginx/sites-available/warehouse.kzelman.pl` (przed certem) |
+| `docs\nginx\warehouse.kzelman.pl` | ten sam plik, wersja docelowa (po wystawieniu certu) |
+| `docs\nginx\magazyn.kzelman.pl` | `/etc/nginx/sites-available/magazyn.kzelman.pl` (blok API bez zmian + `magazyn` → 301) |
+
 - **porty:** 5008 i 5109 wolne; na serwerze stoją tylko `shop-shop-web-1` (127.0.0.1:5107)
   i `shop-shop-api-1` (127.0.0.1:5143)
 

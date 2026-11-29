@@ -1,0 +1,15 @@
+# Krok 1 z 2 — wersja TYMCZASOWA, tylko port 80.
+# Potrzebna, żeby certbot mógł odebrać wyzwanie ACME, zanim powstanie cert.
+# Wgrywana jako /etc/nginx/sites-available/warehouse.kzelman.pl
+server {
+    listen 80;
+    server_name warehouse.kzelman.pl;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://warehouse.kzelman.pl$request_uri;
+    }
+}
