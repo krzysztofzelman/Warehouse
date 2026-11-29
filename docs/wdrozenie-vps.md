@@ -1,7 +1,7 @@
 # Warehouse — wdrożenie na VPS (mapa)
 
 Stan sprawdzony **2026-11-17**: repo `Warehouse`, commit `b7ae6b0`, drzewo czyste.
-Cel: `https://magazyn.kzelman.pl` — strona `WarehouseWeb` + API `WarehouseApi` w dwóch kontenerach, baza `warehouse.db` w wolumenie.
+Cel: `https://warehouse.kzelman.pl` — strona `WarehouseWeb` + API `WarehouseApi` w dwóch kontenerach, baza `warehouse.db` w wolumenie.
 
 ---
 
@@ -68,12 +68,27 @@ scp -i "%USERPROFILE%\.ssh\vps_magazyn" -P 2022 "D:\Dane\Projekty\Nauka C#\Wareh
 
 ## 2. Co już czeka na serwerze (sprawdzone przez SSH, 2026-11-17)
 
-- **DNS:** `magazyn.kzelman.pl` → A `31.3.218.196` ✅
-- **nginx:** `/etc/nginx/sites-available/magazyn.kzelman.pl` — blok 443 z `return 404`
-  + blok 80 → 301 na https (w tym samym pliku `api.kzelman.pl` → `localhost:3001`)
-- **cert:** `/etc/letsencrypt/live/kzelman.pl/fullchain.pem`, SAN: `api.kzelman.pl`,
-  `kzelman.pl`, **`magazyn.kzelman.pl`**, `www.kzelman.pl`
-  ⇒ cert już pokrywa domenę, **żadnego nowego certbota nie trzeba**
+- **DNS:** `warehouse.kzelman.pl` → A `31.3.218.196` ✅ (sprawdzone 2026-11-29, także przez `8.8.8.8`;
+  stara `magazyn.kzelman.pl` nadal wskazuje ten sam adres i ma służyć jako przekierowanie)
+- **nginx:** do zrobienia nowy plik `/etc/nginx/sites-available/warehouse.kzelman.pl`
+  (443 z `return 404` na czas przed wdrożeniem + blok 80 z `/.well-known/acme-challenge/`
+  i `return 301` na https). Bloki `magazyn.kzelman.pl` siedzą w pliku
+  `sites-available/magazyn.kzelman.pl` razem z `api.kzelman.pl` → `localhost:3001` —
+  przy zmianie ruszać TYLKO bloki `magazyn`, blok API zostaje.
+  Stara domena ma dostać `return 301 https://warehouse.kzelman.pl$request_uri;`
+- **cert:** `/etc/letsencrypt/live/kzelman.pl/fullchain.pem` ma SAN `api.kzelman.pl`,
+  `kzelman.pl`, `magazyn.kzelman.pl`, `www.kzelman.pl` ⇒ **nowej nazwy NIE pokrywa**,
+  więc trzeba osobnego certu:
+
+```bash
+# 1. blok 80 dla nowej domeny (z acme-challenge) → nginx -t && systemctl reload nginx
+# 2. cert (webroot, NIE --nginx, żeby nie dopisywał redirectu do bloku 443)
+certbot certonly --webroot -w /var/www/certbot -d warehouse.kzelman.pl
+# 3. w bloku 443 wskazać nowy cert
+#    ssl_certificate     /etc/letsencrypt/live/warehouse.kzelman.pl/fullchain.pem;
+#    ssl_certificate_key /etc/letsencrypt/live/warehouse.kzelman.pl/privkey.pem;
+```
+
 - **porty:** 5008 i 5109 wolne; na serwerze stoją tylko `shop-shop-web-1` (127.0.0.1:5107)
   i `shop-shop-api-1` (127.0.0.1:5143)
 
@@ -128,7 +143,8 @@ więc wystawiamy tylko port strony.
 
 6. `proxy_pass` zamiast `return 404` + WebSockety
 7. `nginx -t` → `systemctl reload nginx`
-8. test: `https://magazyn.kzelman.pl` → tabela artykułów, `/batches` → partie
+8. test: `https://warehouse.kzelman.pl` → tabela artykułów, `/batches` → partie
+   (`https://magazyn.kzelman.pl` ma oddawać 301 na nową nazwę)
 
 **Kolejność ma znaczenie:** najpierw kod, potem kontenery. Odwrotnie debugujesz dwie rzeczy
 naraz — czy kontener wstał, i czy strona znajduje API.
