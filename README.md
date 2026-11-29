@@ -48,7 +48,9 @@ Konsola czyta **własną** bazę `MagazynConsole\data\magazyn.db` — dane z kon
 
 ## Notatki z nauki
 
-Pliki `nauka-dzien-*.md`, `mapa-projektu.md`, `drzewo-plikow.md` leżą w `docs\`.
+W `docs\` leżą `mapa-projektu.md`, `drzewo-plikow.md`, `slowniczek-batches.md` i `wdrozenie-vps.md`.
+Notatki z nauki (`nauka-dzien-*.md`, `rozmowa-2026-08-09.md`) są **poza repo** — od 2026-11-29 leżą
+w folderze `Notatki\Magazyn\` obok repo.
 
 **`docs\wdrozenie-vps.md`** — mapa wdrożenia na serwer (stan 2026-11-17): cztery rzeczy,
 które blokują kontenery, co już czeka na VPS (domena, cert, porty), kolejność dwóch sesji

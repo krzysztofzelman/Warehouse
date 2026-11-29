@@ -55,9 +55,9 @@ NaukaCSharp/
 |------|---------|
 | `Program.cs` | CAŁY program: menu 1–8 (CRUD, 6 = PZ przyjmij, 7 = WZ wydaj FIFO). Tu uczysz się piosenki SQLite |
 | `Item.cs` | Przepis na przedmiot: Nazwa, Ilość, Cena |
-| `nauka-dzien-3/4/5/6.md` | Dziennik nauki — sekcje „Status (koniec dnia X)" mówią, gdzie jesteśmy |
+| ~~`nauka-dzien-3/4/5/6.md`~~ | Przeniesione 2026-11-29 do `Notatki\Magazyn\` (poza repo) |
 | `mapa-projektu.md` | Ściąga 1-stronicowa: 3 warstwy, piosenki, tabela błędów |
-| `rozmowa-2026-08-09.md` | Zapis rozmowy (notatki) |
+| ~~`rozmowa-2026-08-09.md`~~ | Przeniesione 2026-11-29 do `Notatki\Magazyn\` (poza repo) |
 
 ## 📁 MagazynApi/ — API (kuchnia)
 
