@@ -66,19 +66,22 @@ scp -i "%USERPROFILE%\.ssh\vps_magazyn" -P 2022 "D:\Dane\Projekty\Nauka C#\Wareh
 
 ---
 
-## 2. Co już czeka na serwerze (sprawdzone przez SSH, 2026-11-17)
+## 2. Co już jest zrobione na serwerze (sprawdzone przez SSH, 2026-11-29)
 
 - **DNS:** `warehouse.kzelman.pl` → A `31.3.218.196` ✅ (sprawdzone 2026-11-29, także przez `8.8.8.8`;
-  stara `magazyn.kzelman.pl` nadal wskazuje ten sam adres i ma służyć jako przekierowanie)
-- **nginx:** do zrobienia nowy plik `/etc/nginx/sites-available/warehouse.kzelman.pl`
-  (443 z `return 404` na czas przed wdrożeniem + blok 80 z `/.well-known/acme-challenge/`
-  i `return 301` na https). Bloki `magazyn.kzelman.pl` siedzą w pliku
-  `sites-available/magazyn.kzelman.pl` razem z `api.kzelman.pl` → `localhost:3001` —
-  przy zmianie ruszać TYLKO bloki `magazyn`, blok API zostaje.
-  Stara domena ma dostać `return 301 https://warehouse.kzelman.pl$request_uri;`
-- **cert:** `/etc/letsencrypt/live/kzelman.pl/fullchain.pem` ma SAN `api.kzelman.pl`,
-  `kzelman.pl`, `magazyn.kzelman.pl`, `www.kzelman.pl` ⇒ **nowej nazwy NIE pokrywa**,
-  więc trzeba osobnego certu:
+  stara `magazyn.kzelman.pl` wskazuje ten sam adres i przekierowuje)
+- **nginx:** `/etc/nginx/sites-available/warehouse.kzelman.pl` **gotowy i włączony**
+  (symlink w `sites-enabled`): blok 443 serwuje stronę-zaślepkę z `/var/www/warehouse`
+  (`200`, nie gołe 404), blok 80 ma `/.well-known/acme-challenge/` i `return 301` na https.
+  Bloki `magazyn.kzelman.pl` siedzą w `sites-available/magazyn.kzelman.pl` razem z
+  `api.kzelman.pl` → `localhost:3001` — stara domena oddaje teraz
+  `return 301 https://warehouse.kzelman.pl$request_uri;`, a blok API jest nietknięty.
+- **cert:** `/etc/letsencrypt/live/warehouse.kzelman.pl/` — CN i SAN to tylko ta nazwa,
+  ważny **2026-11-29 → 2027-02-27**, odnowienie webroot (`renewal/warehouse.kzelman.pl.conf`).
+  Stary `live/kzelman.pl` (SAN `api`, `kzelman.pl`, `magazyn`, `www`) nadal obsługuje
+  `api.kzelman.pl` i `magazyn.kzelman.pl` — nie ruszać.
+
+Gdyby cert trzeba było wystawić od nowa (np. po dodaniu `www`):
 
 ```bash
 # 1. blok 80 dla nowej domeny (z acme-challenge) → nginx -t && systemctl reload nginx
@@ -97,13 +100,14 @@ wielolinijkowa do SSH się urywa):
 | `docs\nginx\warehouse.kzelman.pl.http-only` | `/etc/nginx/sites-available/warehouse.kzelman.pl` (przed certem) |
 | `docs\nginx\warehouse.kzelman.pl` | ten sam plik, wersja docelowa (po wystawieniu certu) |
 | `docs\nginx\magazyn.kzelman.pl` | `/etc/nginx/sites-available/magazyn.kzelman.pl` (blok API bez zmian + `magazyn` → 301) |
+| `docs\nginx\index.html` | `/var/www/warehouse/index.html` (strona-zaślepka do czasu wdrożenia) |
 
 - **porty:** 5008 i 5109 wolne; na serwerze stoją tylko `shop-shop-web-1` (127.0.0.1:5107)
   i `shop-shop-api-1` (127.0.0.1:5143)
 
 ### Wpis nginx — wzór z `sites-available/shop.kzelman.pl`
 
-Zamiast `return 404` w bloku 443:
+Zamiast bloku `root /var/www/warehouse` w 443:
 
 ```nginx
 location / {
@@ -150,7 +154,7 @@ więc wystawiamy tylko port strony.
 
 **Sesja B — nginx:**
 
-6. `proxy_pass` zamiast `return 404` + WebSockety
+6. `proxy_pass` zamiast zaślepki + WebSockety
 7. `nginx -t` → `systemctl reload nginx`
 8. test: `https://warehouse.kzelman.pl` → tabela artykułów, `/batches` → partie
    (`https://magazyn.kzelman.pl` ma oddawać 301 na nową nazwę)

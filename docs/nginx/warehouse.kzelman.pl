@@ -1,11 +1,12 @@
 # Krok 2 z 2 — wersja DOCELOWA, po wystawieniu certu.
 # Wgrywana jako /etc/nginx/sites-available/warehouse.kzelman.pl
-# Do czasu wdrożenia aplikacji blok 443 oddaje 404 (dowód: TLS i routing działają).
+# Do czasu wdrożenia aplikacji blok 443 serwuje stronę-zaślepkę z /var/www/warehouse
+# (200, nie gołe 404 — żeby adres nie wyglądał na zepsuty).
 server {
     listen 443 ssl;
     server_name warehouse.kzelman.pl;
 
-    # Po wdrożeniu kontenerów zamienić na:
+    # Po wdrożeniu kontenerów zamienić CAŁY ten blok location na:
     # location / {
     #     proxy_pass http://127.0.0.1:5108;
     #     proxy_http_version 1.1;
@@ -16,7 +17,12 @@ server {
     #     proxy_set_header Upgrade $http_upgrade;
     #     proxy_set_header Connection "upgrade";
     # }
-    return 404;
+    root /var/www/warehouse;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
 
     ssl_certificate /etc/letsencrypt/live/warehouse.kzelman.pl/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/warehouse.kzelman.pl/privkey.pem;
