@@ -15,18 +15,19 @@ public class ItemsController : ControllerBase
     [HttpGet]
     public List<Item> GetItems() // GET: api/items
     {
-        List<Item> lista = new List<Item>();
-        string connectionString = _config.GetConnectionString("WarehouseDb");
+        List<Item> items = new List<Item>();
+        string connectionString = _config.GetConnectionString("WarehouseDb")
+            ?? throw new InvalidOperationException("Missing connection string.");
 
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
             SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT Id, Name, Quantity, Price FROM Items";
+            command.CommandText = "SELECT Id, Name, Quantity, Price FROM Items ORDER BY Name";
             SqliteDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
-                lista.Add(new Item
+                items.Add(new Item
                 {
                     Id = Convert.ToInt32(reader["Id"]),
                     Name = Convert.ToString(reader["Name"]) ?? "",
@@ -35,12 +36,12 @@ public class ItemsController : ControllerBase
                 });
             }
         }
-        return lista;
+        return items;
     }
     [HttpPost]
     public void AddItem(Item nowy) // POST: api/items
     {
-        string connectionString = _config.GetConnectionString("WarehouseDb");
+        string connectionString = _config.GetConnectionString("WarehouseDb")?? "";
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
@@ -56,7 +57,7 @@ public class ItemsController : ControllerBase
     [HttpPut("{id}")]
     public void UpdateItem(int id, Item nowy) // PUT: api/items/5
     {
-        string connectionString = _config.GetConnectionString("WarehouseDb");
+        string connectionString = _config.GetConnectionString("WarehouseDb")?? "";
 
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
@@ -74,7 +75,7 @@ public class ItemsController : ControllerBase
     [HttpDelete("{id}")]
     public void DeleteItem(int id)
     {
-        string connectionString = _config.GetConnectionString("WarehouseDb");
+        string connectionString = _config.GetConnectionString("WarehouseDb")?? "";
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
