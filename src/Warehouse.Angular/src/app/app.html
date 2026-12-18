@@ -1,0 +1,42 @@
+<aside>
+  <strong><w-icon name="warehouse" />Warehouse</strong>
+  <nav (click)="s.success.set(false)">
+    <a routerLink="/dashboard" routerLinkActive="active"><w-icon name="home" />Dashboard</a>
+    <a routerLink="/products" routerLinkActive="active"
+      ><w-icon name="box" />{{ t('Produkty', 'Products') }}</a
+    >
+    <a routerLink="/batches" routerLinkActive="active"
+      ><w-icon name="layers" />{{ t('Partie towaru', 'Batches') }}</a
+    >
+  </nav>
+</aside>
+<header>
+  <b>{{ t('Zarządzanie magazynem', 'Warehouse management') }}</b>
+  <button (click)="toggleLanguage()">{{ t('EN', 'PL') }}</button>
+  <button [title]="t('Zmień motyw', 'Toggle theme')" (click)="toggleTheme()">
+    <w-icon [name]="s.dark() ? 'sun' : 'moon'" />
+  </button>
+  <button
+    [disabled]="s.loading() || s.busy()"
+    [title]="t('Odśwież', 'Refresh')"
+    (click)="s.load(); s.success.set(false)"
+  >
+    <w-icon name="refresh" />
+  </button>
+</header>
+<main>
+  @if (s.success()) {
+    <p role="status" class="ok">
+      {{ t('Zapisano zmiany', 'Changes saved') }} <button (click)="s.success.set(false)">×</button>
+    </p>
+  }
+  @if (s.loading()) {
+    <p role="status">{{ t('Ładowanie…', 'Loading…') }}</p>
+  } @else if (s.offline()) {
+    <p role="alert">
+      {{ t('Nie udało się pobrać danych z API.', 'Could not load data from API.') }}
+      <button (click)="s.load()">{{ t('Ponów', 'Retry') }}</button>
+    </p>
+  }
+  <div [hidden]="s.loading() || s.offline()"><router-outlet /></div>
+</main>

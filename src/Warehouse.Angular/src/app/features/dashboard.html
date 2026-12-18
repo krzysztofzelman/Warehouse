@@ -1,0 +1,44 @@
+<h1>Dashboard</h1>
+<p>{{ t('Przegląd stanu magazynu', 'Inventory overview') }}</p>
+<div class="stats">
+  @for (c of stats(); track c[0]) {
+    <section>
+      <span><w-icon [name]="c[0]" />{{ c[1] }}</span
+      ><strong>{{ c[2] }}</strong>
+    </section>
+  }
+</div>
+<div class="summary">
+  <section>
+    <h2>{{ t('Najwyższa wartość zapasów', 'Highest stock value') }}</h2>
+    @for (i of top(); track i.id) {
+      <div class="bar">
+        {{ i.name }} <b>{{ s.money(i.quantity * i.price) }}</b>
+        <div>
+          <div
+            [style.width.%]="
+              (100 * i.price * i.quantity) / (top()[0].price * top()[0].quantity || 1)
+            "
+          ></div>
+        </div>
+      </div>
+    } @empty {
+      <p>—</p>
+    }
+    <a routerLink="/products"
+      >{{ t('Wszystkie produkty', 'All products') }} <w-icon name="out"
+    /></a>
+  </section>
+  <section>
+    <h2>{{ t('Dostępność produktów', 'Product availability') }}</h2>
+    <div class="ring" [style.--part]="(100 * available()) / (s.items().length || 1) + '%'">
+      <strong>{{ available() }} / {{ s.items().length }}</strong>
+    </div>
+    <p class="legend">
+      {{ t('Na stanie', 'In stock') }} <b>{{ available() }}</b>
+    </p>
+    <p class="legend empty">
+      {{ t('Brak zapasu', 'Out of stock') }} <b>{{ s.items().length - available() }}</b>
+    </p>
+  </section>
+</div>

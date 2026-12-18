@@ -17,3 +17,10 @@ obj/
 ## System
 Thumbs.db
 Desktop.ini
+
+node_modules/
+.angular/
+dist/
+test-results/
+playwright-report/
+*.db-journal

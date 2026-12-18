@@ -1,5 +1,7 @@
-<Solution>
-  <Project Path="src/WarehouseApi/WarehouseApi.csproj" />
-  <Project Path="src/WarehouseShared/WarehouseShared.csproj" />
-  <Project Path="src/WarehouseWeb/WarehouseWeb.csproj" />
+﻿<Solution>
+  <Project Path="src/Warehouse.Api/Warehouse.Api.csproj" />
+  <Project Path="src/Warehouse.Angular/Warehouse.Angular.esproj">
+    <Build />
+    <Deploy />
+  </Project>
 </Solution>

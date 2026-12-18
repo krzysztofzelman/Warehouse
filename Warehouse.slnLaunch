@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Warehouse - API + Angular",
+    "Projects": [
+      {
+        "Path": "src\\Warehouse.Api\\Warehouse.Api.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      },
+      {
+        "Path": "src\\Warehouse.Angular\\Warehouse.Angular.esproj",
+        "Action": "Start",
+        "DebugTarget": "Angular + Browser"
+      }
+    ]
+  }
+]

@@ -1,6 +1,0 @@
-bin/
-obj/
-*.user
-.vs/
-*.db
-body.json
