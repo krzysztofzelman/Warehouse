@@ -1,4 +1,6 @@
-﻿import { chromium, expect } from '@playwright/test';
+﻿import { mkdirSync } from 'node:fs';
+import { checkLayout } from './layout.mjs';
+import { chromium, expect } from '@playwright/test';
 import { DatabaseSync, backup } from 'node:sqlite';
 import { resolve } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -16,7 +18,8 @@ async function port() {
 }
 const apiPort = await port(),
   uiPort = await port();
-const file = resolve('../../data/test-' + randomUUID() + '.db');
+mkdirSync('test-results', { recursive: true });
+const file = resolve('test-results/test-' + randomUUID() + '.db');
 const db = new DatabaseSync('../../data/warehouse.db', { readOnly: true });
 await backup(db, file);
 db.close();
@@ -83,6 +86,7 @@ try {
   };
   await p.goto(url);
   await expect(find('.stats strong').first()).toHaveText(String((await rows('items')).length));
+  if (process.argv.includes('--layout')) await checkLayout(p, url);
   for (const width of [1440, 1024, 768, 375]) {
     await p.setViewportSize({ width, height: 820 });
     expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -187,4 +191,3 @@ try {
 } finally {
   await Promise.all([stop(api), stop(server), browser?.close()]);
 }
-

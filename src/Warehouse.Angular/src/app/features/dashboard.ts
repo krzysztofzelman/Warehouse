@@ -1,9 +1,12 @@
+﻿import { EditorService } from './editor';
+import { Refresh } from '../shared/refresh';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Store } from '../core/store';
 import { Icon } from '../shared/icon';
-@Component({ imports: [RouterLink, Icon], templateUrl: 'dashboard.html' })
+@Component({ imports: [RouterLink, Icon, Refresh], templateUrl: 'dashboard.html' })
 export class Dashboard {
+  editor = inject(EditorService);
   s = inject(Store);
   t = this.s.t;
   top = computed(() =>
@@ -24,7 +27,7 @@ export class Dashboard {
           this.t('Wartość magazynu', 'Stock value'),
           this.s.money(this.s.sum().cents / 100),
         ],
-        ['layers', this.t('Partie towaru', 'Batches'), this.s.batches().length],
+        ['layers', this.t('Widoczne partie', 'Visible batches'), this.s.batches().length],
       ] as const,
   );
 }

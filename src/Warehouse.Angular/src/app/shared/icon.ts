@@ -1,5 +1,10 @@
-import { Component, input } from '@angular/core';
+﻿import { Component, input } from '@angular/core';
 const paths = {
+  truck:
+    'M2 17V5h12v12H9M2 17h3M14 9h4l4 5v3h-2M14 17h2M9 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  chart: 'M4 3v18h17M8 6h12M8 11h8M8 16h4',
+  pie: 'M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8',
+  table: 'M3 4h18v16H3zM3 10h18M3 15h18M10 10v10',
   box: 'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7 5l9 5',
   home: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   layers: 'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',

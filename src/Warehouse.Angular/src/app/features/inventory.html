@@ -1,37 +1,59 @@
-@let add = batches ? t('Dodaj partię', 'Add batch') : t('Dodaj produkt', 'Add product');
+﻿@let add = batches ? t('Dodaj partię', 'Add batch') : t('Dodaj produkt', 'Add product');
 @let issue = t('Wydaj towar', 'Dispatch stock');
 @let edit = t('Edytuj', 'Edit');@let del = t('Usuń', 'Delete'); @let qty = t('Ilość', 'Quantity');
 @let price = t('Cena jednostkowa', 'Unit price');@let value = t('Wartość', 'Value');
 @let product = t('Produkt', 'Product');@let number = t('Numer partii', 'Batch number');
-<div class="tools">
-  <h1>{{ batches ? t('Partie towaru', 'Batches') : t('Produkty', 'Products') }}</h1>
+<div class="toolbar">
+  <h1>
+    {{
+      batches
+        ? t('Ewidencja partii', 'Batch register')
+        : t('Kartoteka produktów', 'Product register')
+    }}
+  </h1>
+  <w-refresh />
   @if (batches) {
-    <button (click)="open('dispatch')"><w-icon name="out" />{{ issue }}</button>
+    <button (click)="editor.open('dispatch', batches)"><w-icon name="out" />{{ issue }}</button>
   }
-  <button class="primary" (click)="open('add')"><w-icon name="plus" />{{ add }}</button>
+  <button class="primary" (click)="editor.open('add', batches)">
+    <w-icon name="plus" />{{ add }}
+  </button>
 </div>
 <section class="list">
   <div class="tools">
     <label class="search"
       ><w-icon name="search" /><input
         type="search"
+        [attr.aria-label]="t('Szukaj', 'Search')"
         [placeholder]="t('Szukaj…', 'Search…')"
         (input)="query.set($event.target.value); page.set(1)"
     /></label>
     <select
       [attr.aria-label]="t('Stan', 'Stock')"
+      [class.filtered]="filter() !== 'all'"
       #stock
       (change)="filter.set(stock.value); page.set(1)"
     >
-      <option value="all">{{ t('Wszystkie', 'All') }}</option>
+      <option value="all">{{ t('Wszystkie stany', 'All stock') }}</option>
       <option value="yes">{{ t('Na stanie', 'In stock') }}</option>
       <option value="no">{{ t('Brak zapasu', 'Out of stock') }}</option>
     </select>
+    <span class="count"
+      >{{ t('Wyniki', 'Results') }} · <b>{{ rows().length }}</b></span
+    >
     <select
       [attr.aria-label]="t('Sortuj', 'Sort')"
+      [value]="sort()"
       #order
       (change)="sort.set(order.value); page.set(1)"
     >
+      <option value="id">ID</option>
+      @if (batches) {
+        <option value="itemId">{{ t('ID produktu', 'Product ID') }}</option>
+        <option value="batchNumber">{{ number }}</option>
+        <option value="date">{{ t('Data', 'Date') }}</option>
+        <option value="status">Status</option>
+      }
       <option value="name">{{ product }}</option>
       <option value="quantity">{{ qty }}</option>
       <option value="price">{{ price }}</option>
@@ -42,166 +64,84 @@
     </button>
   </div>
   <div class="scroll">
-    <table>
+    <table [class.batches]="batches">
       <thead>
         <tr>
-          <th>ID</th>
-          @if (batches) {
-            <th>{{ number }}</th>
+          @for (col of columns(); track col.key) {
+            <th
+              [class.num]="col.numeric"
+              [attr.aria-sort]="sort() === col.key ? (asc() ? 'ascending' : 'descending') : null"
+            >
+              <button (click)="orderBy(col.key)">
+                {{ col.label }}
+                @if (sort() === col.key) {
+                  <span>{{ asc() ? '↑' : '↓' }}</span>
+                }
+              </button>
+            </th>
           }
-          <th>{{ product }}</th>
-          <th>{{ qty }}</th>
-          <th>{{ price }}</th>
-          @if (batches) {
-            <th>{{ t('Data', 'Date') }}</th>
-            <th>Status</th>
-          } @else {
-            <th>{{ value }}</th>
-          }
-          <th>{{ t('Akcje', 'Actions') }}</th>
+          <th class="actions">{{ t('Akcje', 'Actions') }}</th>
         </tr>
       </thead>
       <tbody>
         @for (r of visible(); track r.id) {
           <tr>
-            <td>{{ r.id }}</td>
+            <td class="num">{{ r.id }}</td>
             @if (batches) {
-              <td>{{ r.batchNumber }}</td>
+              <td class="batch" [attr.data-label]="number">{{ r.batchNumber || '—' }}</td>
+              <td class="num" [attr.data-label]="t('ID produktu', 'Product ID')">{{ r.itemId }}</td>
             }
-            <td>
+            <td class="name">
               <b>{{ r.name }}</b>
             </td>
-            <td>
-              <span class="badge" [class.zero]="r.quantity <= 0">{{ r.quantity }}</span>
+            <td class="num" [attr.data-label]="t('Stan (szt.)', 'Stock (pcs)')">
+              <span class="badge dot" [class.zero]="r.quantity <= 0">{{ r.quantity }}</span>
             </td>
-            <td>{{ s.money(r.price) }}</td>
+            <td class="num" [attr.data-label]="t('Cena jedn.', 'Unit price')">
+              {{ s.money(r.price) }}
+            </td>
             @if (batches) {
-              <td>{{ s.date(r.date ?? null) }}</td>
-              <td>
-                <span class="badge" [class.zero]="!r.quantity">{{ r.status || '—' }}</span>
+              <td [attr.data-label]="t('Data', 'Date')">{{ s.date(r.date ?? null) }}</td>
+              <td data-label="Status">
+                <span class="status" [class.zero]="!r.quantity">{{ r.status || '—' }}</span>
               </td>
             } @else {
-              <td>{{ s.money(r.price * r.quantity) }}</td>
+              <td class="num" [attr.data-label]="t('Wartość', 'Value')">
+                {{ s.money(r.price * r.quantity) }}
+              </td>
             }
-            <td>
-              <button [title]="edit" (click)="open('edit', r)"><w-icon name="edit" /></button>
-              <button class="danger" [title]="del" (click)="open('delete', r)">
+            <td class="actions">
+              <button [title]="edit" (click)="editor.open('edit', batches, r)">
+                <w-icon name="edit" />
+              </button>
+              <button class="danger" [title]="del" (click)="editor.open('delete', batches, r)">
                 <w-icon name="trash" />
               </button>
             </td>
           </tr>
         } @empty {
           <tr>
-            <td [attr.colspan]="batches ? 8 : 6">{{ t('Brak wyników', 'No results') }}</td>
+            <td [attr.colspan]="batches ? 9 : 6">{{ t('Brak wyników', 'No results') }}</td>
           </tr>
         }
       </tbody>
     </table>
   </div>
   <footer>
-    {{ t('Wyniki', 'Results') }} · {{ rows().length
-    }}<button [disabled]="current() === 1" (click)="page.set(current() - 1)">‹</button
+    {{ t('Strona', 'Page')
+    }}<button
+      [title]="t('Poprzednia', 'Previous')"
+      [disabled]="current() === 1"
+      (click)="page.set(current() - 1)"
+    >
+      ‹</button
     >{{ current() }} / {{ pages()
-    }}<button [disabled]="current() === pages()" (click)="page.set(current() + 1)">›</button>
+    }}<button
+      [title]="t('Następna', 'Next')"
+      [disabled]="current() === pages()"
+      (click)="page.set(current() + 1)"
+    >
+      ›
+    </button>
   </footer>
 </section>
-<dialog #dialog (cancel)="s.busy() && $event.preventDefault()">
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    @let dispatch = action === 'dispatch';@let remove = action === 'delete';@let c = form.controls;
-    <h2>{{ remove ? del : dispatch ? issue : action === 'edit' ? edit : add }}</h2>
-    @if (remove) {
-      <p>
-        {{ t('Potwierdź usunięcie', 'Confirm deletion') }} · {{ row?.batchNumber }} {{ row?.name }}?
-      </p>
-    } @else {
-      @if (batches) {
-        <label
-          >{{ product
-          }}<select formControlName="itemId">
-            <option [ngValue]="0">—</option>
-            @for (i of s.items(); track i.id) {
-              <option [ngValue]="i.id">{{ i.name }} (#{{ i.id }})</option>
-            }
-          </select></label
-        >
-        @if (dispatch) {
-          <p>
-            {{
-              t(
-                'FIFO według ID partii. Dostępne w partiach',
-                'FIFO by batch ID. Available in batches'
-              )
-            }}
-            · {{ available(c.itemId.value) }}
-          </p>
-        } @else {
-          <label>{{ number }}<input formControlName="batchNumber" /></label
-          ><label>{{ t('Data', 'Date') }}<input type="date" formControlName="date" /></label
-          ><label>Status<input formControlName="status" /></label>
-        }
-      } @else {
-        <label>{{ product }}<input formControlName="name" /></label>
-        @if (action === 'add') {
-          <small>{{
-            t(
-              'Identyczna nazwa zwiększy ilość bez zmiany ceny.',
-              'An exact name match increases stock at the existing price.'
-            )
-          }}</small>
-        }
-      }
-      <label>{{ qty }}<input type="number" formControlName="quantity" /></label>
-      @if (!dispatch) {
-        <label>{{ price }} (PLN)<input type="number" step="0.01" formControlName="price" /></label>
-      }
-      @if (form.invalid && form.touched) {
-        <small class="danger">{{
-          t(
-            'Uzupełnij pola. Ilość musi być całkowita, cena do dwóch miejsc po przecinku. Wartości nieujemne.',
-            'Complete all fields. Use whole units and up to two decimals for prices. No negative values.'
-          )
-        }}</small>
-      }
-      @if (
-        dispatch &&
-        c.itemId.value &&
-        (c.quantity.value < 1 || c.quantity.value > available(c.itemId.value))
-      ) {
-        <small class="danger">{{
-          t(
-            'Podaj dodatnią ilość dostępną w partiach.',
-            'Enter a positive quantity available in batches.'
-          )
-        }}</small>
-      }
-    }
-    @if (s.error()) {
-      <p role="alert">
-        {{
-          s.error() === 'stock'
-            ? t('Za mało towaru', 'Insufficient stock')
-            : t(
-                'Błąd zapisu. Sprawdź stan przed ponowieniem.',
-                'Save failed. Refresh before retrying.'
-              )
-        }}
-      </p>
-    }
-    <footer>
-      <button type="button" [disabled]="s.busy()" (click)="dialog.close()">
-        {{ t('Anuluj', 'Cancel') }}
-      </button>
-      <button
-        class="primary"
-        [disabled]="
-          s.busy() ||
-          (!remove &&
-            (form.invalid ||
-              (dispatch && (c.quantity.value < 1 || c.quantity.value > available(c.itemId.value)))))
-        "
-      >
-        {{ remove ? del : dispatch ? issue : t('Zapisz', 'Save') }}
-      </button>
-    </footer>
-  </form>
-</dialog>

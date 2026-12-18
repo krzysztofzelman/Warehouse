@@ -1,33 +1,43 @@
-<aside>
-  <strong><w-icon name="warehouse" />Warehouse</strong>
+﻿<header>
+  <strong><img src="rack.svg" width="32" height="32" alt="" />Warehouse</strong>
   <nav (click)="s.success.set(false)">
-    <a routerLink="/dashboard" routerLinkActive="active"><w-icon name="home" />Dashboard</a>
-    <a routerLink="/products" routerLinkActive="active"
+    <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page"
+      ><w-icon name="home" />{{ t('Pulpit', 'Dashboard') }}</a
+    >
+    <a routerLink="/products" routerLinkActive="active" ariaCurrentWhenActive="page"
       ><w-icon name="box" />{{ t('Produkty', 'Products') }}</a
     >
-    <a routerLink="/batches" routerLinkActive="active"
-      ><w-icon name="layers" />{{ t('Partie towaru', 'Batches') }}</a
+    <a routerLink="/batches" routerLinkActive="active" ariaCurrentWhenActive="page"
+      ><w-icon name="layers" />{{ t('Partie', 'Batches') }}</a
     >
+    <button
+      [disabled]="s.loading() || s.offline() || s.busy()"
+      (click)="editor.open('dispatch', true)"
+    >
+      <w-icon name="truck" />{{ t('Wydania', 'Dispatch') }}
+    </button>
   </nav>
-</aside>
-<header>
-  <b>{{ t('Zarządzanie magazynem', 'Warehouse management') }}</b>
-  <button (click)="toggleLanguage()">{{ t('EN', 'PL') }}</button>
-  <button [title]="t('Zmień motyw', 'Toggle theme')" (click)="toggleTheme()">
-    <w-icon [name]="s.dark() ? 'sun' : 'moon'" />
-  </button>
-  <button
-    [disabled]="s.loading() || s.busy()"
-    [title]="t('Odśwież', 'Refresh')"
-    (click)="s.load(); s.success.set(false)"
-  >
-    <w-icon name="refresh" />
-  </button>
+  <div class="utilities">
+    <span
+      class="api"
+      [class.failed]="s.offline()"
+      [class.pending]="s.loading()"
+      [title]="t('Ostatni odczyt danych', 'Last data request')"
+      >API {{ s.loading() ? '…' : s.offline() ? t('Błąd', 'Error') : 'OK' }}</span
+    >
+    <button (click)="toggleLanguage()" [title]="t('Zmień język', 'Change language')">
+      {{ t('EN', 'PL') }}
+    </button>
+    <button [title]="t('Zmień motyw', 'Toggle theme')" (click)="toggleTheme()">
+      <w-icon [name]="s.dark() ? 'sun' : 'moon'" />
+    </button>
+  </div>
 </header>
 <main>
   @if (s.success()) {
     <p role="status" class="ok">
-      {{ t('Zapisano zmiany', 'Changes saved') }} <button (click)="s.success.set(false)">×</button>
+      {{ t('Zapisano zmiany', 'Changes saved') }}
+      <button [title]="t('Zamknij', 'Close')" (click)="s.success.set(false)">×</button>
     </p>
   }
   @if (s.loading()) {
@@ -40,3 +50,4 @@
   }
   <div [hidden]="s.loading() || s.offline()"><router-outlet /></div>
 </main>
+<w-editor />

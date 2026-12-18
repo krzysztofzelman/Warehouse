@@ -1,13 +1,15 @@
+﻿import { Editor, EditorService } from './features/editor';
 import { Component, inject, effect } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Store } from './core/store';
 import { Icon } from './shared/icon';
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, Icon],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, Icon, Editor],
   templateUrl: 'app.html',
 })
 export class App {
+  editor = inject(EditorService);
   s = inject(Store);
   t = this.s.t;
   toggleLanguage() {
