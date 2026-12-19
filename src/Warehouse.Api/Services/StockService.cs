@@ -20,5 +20,25 @@
                 return Quantity * Price;
             }
         }
+
+        public int CalculateStockBalance(int requestedQuantity)
+        {
+            return Quantity - requestedQuantity;
+        }
+
+        public int CalculateShortage(int requestedQuantity)
+        {
+            if (requestedQuantity <= 0)
+            {
+                return 0;
+            }
+
+            if (requestedQuantity > Quantity)
+            {
+                return requestedQuantity - Quantity;
+            }
+
+            return 0;
+        }
     }
 }
