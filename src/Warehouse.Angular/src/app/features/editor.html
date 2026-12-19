@@ -1,4 +1,4 @@
-﻿@let add = batches ? t('Dodaj partię', 'Add batch') : t('Dodaj produkt', 'Add product');
+@let add = batches ? t('Dodaj partię', 'Add batch') : t('Dodaj produkt', 'Add product');
 @let issue = t('Wydaj towar', 'Dispatch stock');
 @let del = t('Usuń', 'Delete'); @let qty = t('Ilość', 'Quantity');
 @let price = t('Cena jednostkowa', 'Unit price');
@@ -50,8 +50,8 @@
           <p>
             {{
               t(
-                'Wydanie według rosnącego ID partii. Dostępne w partiach',
-                'Dispatch by ascending batch ID. Available in batches'
+                'Najpierw najstarsza data, następnie ID partii. Dostępne w partiach',
+                'Oldest date first, then batch ID. Available in batches'
               )
             }}
             <b>{{ available(c.itemId.value) }} {{ t('szt.', 'pcs') }}</b>
@@ -84,8 +84,8 @@
         @if (action === 'add') {
           <small>{{
             t(
-              'Identyczna nazwa zwiększy ilość bez zmiany ceny.',
-              'An exact name match increases stock at the existing price.'
+              'Dodatnia ilość utworzy partię. Przy tej samej nazwie zachowamy cenę produktu.',
+              'Positive stock creates a batch. Matching names keep the existing price.'
             )
           }}</small>
         }
@@ -94,6 +94,9 @@
         >{{ dispatch ? t('Ilość do wydania', 'Quantity to dispatch') : qty }} ({{
           t('szt.', 'pcs')
         }})<input type="number" formControlName="quantity" />
+        @if (!batches && action === 'edit') {
+          <small>{{ t('Ilość zmienisz w zakładce Partie.', 'Change stock in Batches.') }}</small>
+        }
         @if (!dispatch && c.quantity.invalid && (c.quantity.touched || c.quantity.dirty)) {
           <small class="danger">{{
             t(

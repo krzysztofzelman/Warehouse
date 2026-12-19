@@ -24,3 +24,4 @@ dist/
 test-results/
 playwright-report/
 *.db-journal
+src/Warehouse.Angular/debug.log

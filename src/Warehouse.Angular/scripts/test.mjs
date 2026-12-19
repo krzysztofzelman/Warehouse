@@ -1,7 +1,7 @@
-﻿import { mkdirSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { checkLayout } from './layout.mjs';
 import { chromium, expect } from '@playwright/test';
-import { DatabaseSync, backup } from 'node:sqlite';
+
 import { resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -19,10 +19,8 @@ async function port() {
 const apiPort = await port(),
   uiPort = await port();
 mkdirSync('test-results', { recursive: true });
-const file = resolve('test-results/test-' + randomUUID() + '.db');
-const db = new DatabaseSync('../../data/warehouse.db', { readOnly: true });
-await backup(db, file);
-db.close();
+const file = resolve('test-results', randomUUID(), 'warehouse-demo.db');
+mkdirSync(resolve(file, '..'), { recursive: true });
 console.log(file);
 const url = 'http://' + host + ':' + uiPort;
 function start() {
@@ -39,6 +37,7 @@ function start() {
       stdio: 'inherit',
       env: {
         ...process.env,
+        ASPNETCORE_ENVIRONMENT: 'Development',
         Logging__LogLevel__Default: 'Warning',
         Logging__EventLog__LogLevel__Default: 'None',
       },
@@ -71,6 +70,27 @@ async function stop(child) {
 }
 try {
   await ready();
+  const products = await rows('items');
+  const lots = await rows('Batch');
+  expect(products).toHaveLength(9);
+  for (const product of products) {
+    const units = lots.filter(b => b.itemId === product.id).reduce((n,b) => n + b.quantity, 0);
+    expect(product.quantity).toBe(units);
+  }
+  const itemId = products.find(i => i.name === 'Kosiarka').id;
+  const post = (path, body) => fetch(url + '/api/' + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  const issue = quantity => post('Batch/wydanie', { itemId, quantity });
+  for (const quantity of [-1, 0, 8]) expect((await issue(quantity)).status).toBe(400);
+  expect((await post('Batch', { ...lots[0], itemId: 99999 })).status).toBe(400);
+  expect((await post('items', {name:'Invalid', price:-1, quantity:5})).status).toBe(400);
+  expect((await fetch(url + '/api/items/' + itemId, {method:'DELETE'})).status).toBe(409);
+  expect(await rows('Batch')).toEqual(lots);
+  const responses = await Promise.all([issue(5), issue(5)]);
+  expect(responses.map(r => r.status).sort()).toEqual([200, 400]);
+  expect((await rows('items')).find(i => i.id === itemId).quantity).toBe(2);
+  console.log('PASS consistent stock, invalid requests, delete protection, concurrent dispatch');
   browser = await chromium.launch();
   const p = await browser.newPage();
   p.setDefaultTimeout(4000);
@@ -115,10 +135,12 @@ try {
   await save();
   expect((await item()).quantity).toBe(9);
   await find('[title="Edytuj"]').click();
-  await fill('quantity', 8);
+  await expect(field('quantity')).toBeDisabled();
+  await fill('price', 14);
   await save();
   const id = (await item()).id;
-  expect((await item()).quantity).toBe(8);
+  expect((await item()).quantity).toBe(9);
+  expect((await item()).price).toBe(14);
   await find('nav a').last().click();
   await expect(find('table')).toBeVisible();
   expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
@@ -142,25 +164,24 @@ try {
   expect((await batches())[0].price).toBe(13);
   await click('Wydaj towar');
   await select();
-  await fill('quantity', 9);
+  await fill('quantity', 18);
   await expect(find('dialog .primary')).toBeDisabled();
   await fill('quantity', 5);
   await save('Wydaj towar');
-  expect((await batches()).map((b) => b.quantity)).toEqual([0, 3]);
-  expect((await item()).quantity).toBe(3);
+  expect((await batches()).map((b) => b.quantity)).toEqual([7, 2, 3, 0]);
+  expect((await item()).quantity).toBe(12);
   async function remove() {
     await find('[title="Usuń"]').first().click();
     await save('Usuń');
   }
-  await remove();
-  await remove();
+  for (let i = 0; i < 4; i++) await remove();
   expect(await batches()).toHaveLength(0);
   await find('nav a').nth(1).click();
   await search();
   await remove();
   expect(await item()).toBeUndefined();
   await expect(find('tbody')).toContainText('Brak wyników');
-  // Additional rows exercise pagination only on the disposable SQLite copy.
+  // Additional rows exercise pagination only in the isolated demo database.
   for (let n = 0; n < 11; n++) {
     const response = await fetch(url + '/api/items', {
       method: 'POST',

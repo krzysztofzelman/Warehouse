@@ -1,91 +1,78 @@
-using Warehouse.Api.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Warehouse.Api.Data;
+using Warehouse.Api.Models;
 
 namespace Warehouse.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ItemsController : ControllerBase
+public class ItemsController(AppDbContext db) : ControllerBase
 {
-    private readonly IConfiguration _config;
-
-    public ItemsController(IConfiguration config)
-    {
-        _config = config;
-    }
-
     [HttpGet]
-    public List<Item> GetItems() // GET: api/items
+    public IActionResult GetItems() => Ok(db.Items.OrderBy(i => i.Name).Select(i => new
     {
-        List<Item> items = new List<Item>();
-        string connectionString = _config.GetConnectionString("WarehouseDb")
-            ?? throw new InvalidOperationException("Missing connection string.");
+        i.Id, i.Name, i.Price,
+        Quantity = db.Batches.Where(b => b.ItemId == i.Id).Sum(b => (long)b.Quantity)
+    }).ToList());
 
-        using (SqliteConnection connection = new SqliteConnection(connectionString))
-        {
-            connection.Open();
-            SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT Id, Name, Quantity, Price FROM Items ORDER BY Name";
-            SqliteDataReader reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                items.Add(new Item
-                {
-                    Id = Convert.ToInt32(reader["Id"]),
-                    Name = Convert.ToString(reader["Name"]) ?? "",
-                    Quantity = Convert.ToInt32(reader["Quantity"]),
-                    Price = Convert.ToDecimal(reader["Price"])
-                });
-            }
-        }
-        return items;
-    }
+    private static bool Valid(Item item) => !string.IsNullOrWhiteSpace(item.Name)
+        && item.Quantity >= 0 && item.Price >= 0 && decimal.Round(item.Price, 2) == item.Price;
+
     [HttpPost]
-    public void AddItem(Item nowy) // POST: api/items
+    public IActionResult AddItem(Item input)
     {
-        string connectionString = _config.GetConnectionString("WarehouseDb")?? "";
-        using (SqliteConnection connection = new SqliteConnection(connectionString))
+        if (!Valid(input)) return BadRequest("Invalid product.");
+        using var transaction = db.Database.BeginTransaction();
+        var name = input.Name.Trim();
+        var item = db.Items.SingleOrDefault(i => i.Name == name);
+        if (item == null)
         {
-            connection.Open();
-            SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "INSERT INTO Items (Name, Quantity, Price) VALUES (@Name, @Quantity, @Price)";
-            command.Parameters.AddWithValue("@Name", nowy.Name);
-            command.Parameters.AddWithValue("@Quantity", nowy.Quantity);
-            command.Parameters.AddWithValue("@Price", nowy.Price);
-            command.ExecuteNonQuery();
+            item = new Item { Name = name, Price = input.Price };
+            db.Items.Add(item);
+            db.SaveChanges();
         }
+        if (input.Quantity > 0)
+        {
+            db.Batches.Add(new Batch {
+                ItemId = item.Id, BatchNumber = $"IN-{Guid.NewGuid():N}",
+                Quantity = input.Quantity, Price = item.Price, Status = "Received",
+                Date = DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+            });
+            db.SaveChanges();
+        }
+        transaction.Commit();
+        return NoContent();
     }
 
     [HttpPut("{id}")]
-    public void UpdateItem(int id, Item nowy) // PUT: api/items/5
+    public IActionResult UpdateItem(int id, Item input)
     {
-        string connectionString = _config.GetConnectionString("WarehouseDb")?? "";
-
-        using (SqliteConnection connection = new SqliteConnection(connectionString))
-        {
-            connection.Open();
-            SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "UPDATE Items SET Name =@Name, Quantity = @Quantity, Price = @Price WHERE Id = @Id";
-            command.Parameters.AddWithValue("@Id", id);
-            command.Parameters.AddWithValue("@Name", nowy.Name);
-            command.Parameters.AddWithValue("@Quantity", nowy.Quantity);
-            command.Parameters.AddWithValue("@Price", nowy.Price);
-            command.ExecuteNonQuery();
-        }
+        if (!Valid(input)) return BadRequest("Invalid product.");
+        using var transaction = db.Database.BeginTransaction();
+        var item = db.Items.Find(id);
+        if (item == null) return NotFound();
+        if (db.Batches.Where(b => b.ItemId == id).Sum(b => (long)b.Quantity) != input.Quantity)
+            return Conflict("Edit stock through batches.");
+        var name = input.Name.Trim();
+        if (db.Items.Any(i => i.Id != id && i.Name == name)) return Conflict("Duplicate name.");
+        item.Name = name;
+        item.Price = input.Price;
+        db.SaveChanges();
+        transaction.Commit();
+        return NoContent();
     }
 
     [HttpDelete("{id}")]
-    public void DeleteItem(int id)
+    public IActionResult DeleteItem(int id)
     {
-        string connectionString = _config.GetConnectionString("WarehouseDb")?? "";
-        using (SqliteConnection connection = new SqliteConnection(connectionString))
-        {
-            connection.Open();
-            SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "DELETE FROM Items WHERE Id = @Id";
-            command.Parameters.AddWithValue("@Id", id);
-            command.ExecuteNonQuery();
-        }
+        using var transaction = db.Database.BeginTransaction();
+        var item = db.Items.Find(id);
+        if (item == null) return NotFound();
+        if (db.Batches.Any(b => b.ItemId == id)) return Conflict("Product still has batches.");
+        db.Items.Remove(item);
+        db.SaveChanges();
+        transaction.Commit();
+        return NoContent();
     }
 }

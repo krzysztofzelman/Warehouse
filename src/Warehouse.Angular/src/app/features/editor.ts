@@ -1,4 +1,4 @@
-﻿import {
+import {
   Component,
   inject,
   Injectable,
@@ -6,7 +6,7 @@
   viewChild,
   ChangeDetectorRef,
 } from '@angular/core';
-import { Subject, forkJoin } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators as V } from '@angular/forms';
 
@@ -82,6 +82,7 @@ export class Editor {
       c.itemId.enable();
     } else if (this.batches) c.name.disable();
     else {
+      if (action === 'edit') c.quantity.disable();
       c.itemId.disable();
       c.batchNumber.disable();
       c.date.disable();
@@ -112,19 +113,6 @@ export class Editor {
       ? { itemId, batchNumber, quantity, price, date, status }
       : { name, quantity, price };
     if (id) return this.s.save(h.put(url, body), done);
-    // Blazor zwiększał ilość każdej pozycji o identycznej nazwie, bez zmiany jej ceny.
-    if (!this.batches) {
-      const same = this.s.items().filter((i) => i.name === name);
-      if (same.length)
-        return this.s.save(
-          forkJoin(
-            same.map((i) =>
-              h.put(this.path + '/' + i.id, { ...i, quantity: i.quantity + quantity }),
-            ),
-          ),
-          done,
-        );
-    }
     this.s.save(h.post(this.path, body), done);
   }
 }
