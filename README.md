@@ -1,55 +1,54 @@
 # Warehouse
 
-> **Aktualnie rozwijana wersja: [Angular + ASP.NET Core + EF Core 10](https://github.com/krzysztofzelman/Warehouse/tree/feature/ef-core-stock).**
-> Gałąź `main` zawiera wcześniejszą wersję z Blazor. Instrukcje poniżej dotyczą tej historycznej wersji; aktualny kod, instrukcje uruchomienia i testy znajdziesz na gałęzi [`feature/ef-core-stock`](https://github.com/krzysztofzelman/Warehouse/tree/feature/ef-core-stock).
+> **Current development version: [Angular + ASP.NET Core + EF Core 10](https://github.com/krzysztofzelman/Warehouse/tree/feature/ef-core-stock).**
+> The `main` branch contains the earlier Blazor version. The instructions below apply to this historical version. See the [development branch](https://github.com/krzysztofzelman/Warehouse/tree/feature/ef-core-stock) for the current code, setup instructions and tests.
 
-Projekt edukacyjny systemu magazynowego z ASP.NET Core Web API, Blazor i SQLite. Łączy naukę C# z praktycznymi zagadnieniami magazynowymi: artykułami, partiami i wydawaniem towaru.
+An educational warehouse management project combining C# practice with practical warehouse operations: items, batches and stock dispatch.
 
-## Technologie
+## Technology stack (historical version)
 
-- C# i .NET 10, ASP.NET Core Web API
+- C# and .NET 10, ASP.NET Core Web API
 - Blazor
 - SQLite (`Microsoft.Data.Sqlite`)
-- Wspólne modele C# w projekcie `WarehouseShared`
+- Shared C# models in `WarehouseShared`
 
-## Układ folderów
-
-```
-Warehouse\
-├─ Warehouse.slnx          rozwiązanie z trzema projektami (start w Visual Studio)
-├─ data\warehouse.db       baza SQLite — wspólna dla API i strony
-├─ docs\                 notatki z nauki (dni 3–6, mapa projektu, drzewo plików)
-└─ src\
-   ├─ WarehouseApi\        API, port 5109: api/Batch, api/items
-   ├─ WarehouseWeb\        strona Blazor, port 5008: / (artykuły), /partie
-   └─ WarehouseShared\     wspólne modele: Batch, Item, DispatchRequest
-```
-
-Zależności: `WarehouseApi` i `WarehouseWeb` korzystają z `WarehouseShared`.
-
-## Jak uruchomić
-
-W Visual Studio: otwórz `Warehouse.slnx` i wciśnij **Ctrl+F5** (startuje API + stronę).
-Strona: `http://localhost:5008`.
-
-Z terminala (dwa okna):
+## Project structure
 
 ```
+Warehouse/
+├─ Warehouse.slnx          Solution with three projects
+├─ data/warehouse.db       SQLite database shared by the API and web app
+├─ docs/                   Technical notes
+└─ src/
+   ├─ WarehouseApi/        API, port 5109: api/Batch, api/items
+   ├─ WarehouseWeb/        Blazor app, port 5008: / (items), /partie
+   └─ WarehouseShared/     Shared models: Batch, Item, DispatchRequest
+```
+
+Both WarehouseApi and WarehouseWeb reference WarehouseShared.
+
+## Getting started
+
+In Visual Studio, open `Warehouse.slnx` and press **Ctrl+F5** to start the API and website. The web app is available at http://localhost:5008.
+
+Alternatively, run the following in two separate terminals:
+
+```powershell
 cd src\WarehouseApi
 dotnet run
 ```
 
-```
+```powershell
 cd src\WarehouseWeb
 dotnet run
 ```
 
-## Zakres projektu
+## Scope
 
-API i strona Blazor korzystają z lokalnej bazy SQLite. Aplikacja konsolowa jest odrębnym projektem i nie jest częścią tego repozytorium.
+The API and Blazor web app share a local SQLite database. The console application is a separate project and is not included in this repository.
 
-## Dokumentacja
+## Documentation
 
-W `docs/` znajdują się materiały techniczne, m.in. mapa projektu, drzewo plików, słowniczek partii oraz notatki dotyczące wdrożenia na VPS.
+The `docs/` directory contains technical documentation, including the project map, file tree, batch glossary and VPS deployment notes.
 
-Projekt służy do nauki i jest rozwijany etapami. Nie jest gotowym produkcyjnym systemem WMS.
+This is a learning project developed incrementally, not a production-ready WMS.
