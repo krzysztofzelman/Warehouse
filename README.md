@@ -1,7 +1,13 @@
 # Warehouse
 
-Projekt nauki C#: API + strona Blazor na **wspólnej bazie** `data/warehouse.db`.
-Konsola jest teraz **osobnym projektem** — `D:\Dane\Projekty\Nauka C#\WarehouseConsole\` — i ma własną bazę.
+Projekt edukacyjny systemu magazynowego z ASP.NET Core Web API, Blazor i SQLite. Łączy naukę C# z praktycznymi zagadnieniami magazynowymi: artykułami, partiami i wydawaniem towaru.
+
+## Technologie
+
+- C# i .NET 10, ASP.NET Core Web API
+- Blazor
+- SQLite (`Microsoft.Data.Sqlite`)
+- Wspólne modele C# w projekcie `WarehouseShared`
 
 ## Układ folderów
 
@@ -35,23 +41,12 @@ cd src\WarehouseWeb
 dotnet run
 ```
 
-## Konsola
+## Zakres projektu
 
-Osobny projekt: `D:\Dane\Projekty\Nauka C#\WarehouseConsole\` (rozwiązanie `WarehouseConsole.slnx`).
+API i strona Blazor korzystają z lokalnej bazy SQLite. Aplikacja konsolowa jest odrębnym projektem i nie jest częścią tego repozytorium.
 
-```
-cd ..\WarehouseConsole
-dotnet run
-```
+## Dokumentacja
 
-Konsola czyta **własną** bazę `WarehouseConsole\data\warehouse.db` — dane z konsoli nie pojawiają się na stronie `/batches` i odwrotnie.
+W `docs/` znajdują się materiały techniczne, m.in. mapa projektu, drzewo plików, słowniczek partii oraz notatki dotyczące wdrożenia na VPS.
 
-## Notatki z nauki
-
-W `docs\` leżą `mapa-projektu.md`, `drzewo-plikow.md`, `slowniczek-batches.md` i `wdrozenie-vps.md`.
-Notatki z nauki (`nauka-dzien-*.md`, `rozmowa-2026-08-09.md`) są **poza repo** — od 2026-11-29 leżą
-w folderze `Notatki\Warehouse\` obok repo.
-
-**`docs\wdrozenie-vps.md`** — mapa wdrożenia na serwer (stan 2026-11-17): cztery rzeczy,
-które blokują kontenery, co już czeka na VPS (domena, cert, porty), kolejność dwóch sesji
-i pułapki (WebSockety Blazora, wolumen na bazę, `*.db` w `.gitignore`).
+Projekt służy do nauki i jest rozwijany etapami. Nie jest gotowym produkcyjnym systemem WMS.
