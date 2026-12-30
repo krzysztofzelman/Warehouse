@@ -1,24 +1,24 @@
 # Warehouse
 
-Projekt do nauki C# i SQL. Angular pobiera dane przez HTTP z dwóch kontrolerów ASP.NET Core. Dostęp do SQLite obsługuje EF Core 10.
+A learning project focused on C# and SQL. The Angular frontend retrieves data over HTTP from two ASP.NET Core controllers. EF Core 10 handles SQLite data access.
 
-## Start w Visual Studio Community 2026
+## Getting started in Visual Studio Community 2026
 
-1. Przygotuj .NET 10, środowisko ASP.NET i narzędzia JavaScript w Visual Studio, Node.js i npm. Sprawdzone wersje to SDK 11.0.101 z runtime 10.0.16, Node 26.13.1 i npm 11.20.0.
-2. Profil http uruchamia Development. Przy pierwszym starcie aplikacja tworzy data/warehouse-demo.db, stosuje migracje i dodaje 9 przykładowych produktów w 10 partiach. Oryginalny plik warehouse.db pozostaje osobno.
-3. Otwórz `Warehouse.slnx`, poczekaj na przywrócenie pakietów i wybierz **Warehouse - API + Angular** obok zielonej strzałki. Profil jest w `Warehouse.slnLaunch`. Gdy IDE nie zaznaczy profilu, można też ustawić oba projekty startowe w konfiguracji rozwiązania z akcją Start. Cele to **http** oraz **Angular + Browser**.
-4. Naciśnij **F5**. Projekt esproj buduje SPA, w razie braku CLI wykonuje npm ci. Node udostępnia wynik na porcie 4201 i otwiera domyślną przeglądarkę po udanych odczytach obu list z API na porcie 5109. Adres startowy to http://127.0.0.1:4201/dashboard.
-5. Ustaw breakpoint wewnątrz GetItems w ItemsController.cs i kliknij odświeżanie w aplikacji. F5 wznawia debugowanie, **Shift+F5** zatrzymuje oba procesy. Zmiany w Angularze w tym trybie wymagają ponownego zbudowania.
+1. Install .NET 10, the ASP.NET and JavaScript tooling in Visual Studio, Node.js and npm. Tested versions: SDK 11.0.101 with runtime 10.0.16, Node 26.13.1 and npm 11.20.0.
+2. The http profile starts in Development mode. On its first run, the application creates data/warehouse-demo.db, applies migrations and adds 9 sample products in 10 batches. The original warehouse.db file remains separate.
+3. Open `Warehouse.slnx`, wait for package restoration and select **Warehouse - API + Angular** next to the green arrow. The profile is defined in `Warehouse.slnLaunch`. If the IDE does not select the profile, configure both startup projects with the Start action. The targets are **http** and **Angular + Browser**.
+4. Press **F5**. The esproj builds the SPA and runs npm ci if the CLI is missing. Node serves the output on port 4201 and opens the default browser after both lists have been retrieved successfully from the API on port 5109. The startup URL is http://127.0.0.1:4201/dashboard.
+5. Set a breakpoint inside GetItems in ItemsController.cs and refresh the application. F5 resumes debugging; **Shift+F5** stops both processes. Angular changes in this mode require a rebuild.
 
-## Uruchamianie w PowerShell 5.1
+## Running in PowerShell 5.1
 
-W pierwszym terminalu od katalogu rozwiązania wykonaj
+In the first terminal, from the solution directory, run:
 
 ```powershell
 dotnet run --project src/Warehouse.Api --launch-profile http
 ```
 
-W drugim terminalu uruchom serwer z automatycznym przeładowaniem na http://localhost:4201
+In the second terminal, start the development server with live reload at http://localhost:4201:
 
 ```powershell
 Set-Location src/Warehouse.Angular
@@ -26,20 +26,20 @@ npm.cmd ci
 npm.cmd start
 ```
 
-Oba tryby mają proxy /api do http://127.0.0.1:5109. Nie uruchamiaj ich jednocześnie. W katalogu zawierającym znak # Vite ostrzega o ścieżkach. W razie problemów z HMR użyj F5.
+Both modes proxy /api to http://127.0.0.1:5109. Do not run them simultaneously. Vite warns about paths containing #. If HMR causes issues, use F5 instead.
 
-## Gdzie szukać kodu
+## Where to find the code
 
-- `src/Warehouse.Api/Program.cs` rozwiązuje ścieżkę z appsettings.json względem katalogu Warehouse.slnx. Poza lokalnym demo użyj pełnej ścieżki w ConnectionStrings__WarehouseDb i wcześniej przygotuj bazę z migracji.
-- `Controllers/ItemsController.cs` obsługuje /api/items, a `Controllers/BatchController.cs` obsługuje /api/Batch. GET zwraca listę, POST dodaje, PUT i DELETE przyjmują /{id}. Klasy Item i Batch są w Models, DispatchRequest w DTOs.
-- `src/Warehouse.Angular/src/app` zawiera układ i routing w app.*, stan i modele w core, ikony w shared oraz widoki w features. Style są w src/styles.scss. Język i motyw zapisują się w localStorage.
-- Dashboard sumuje ilość i wartość z Items. Licznik partii obejmuje tylko rekordy zwrócone przez API. Widoki /products i /batches obsługują formularze i tabele. Przy dodawaniu identyczna nazwa produktu zwiększa ilość z zachowaniem dotychczasowej ceny.
-- POST /api/Batch/wydanie przyjmuje JSON `{"itemId":1,"quantity":2}`. Kontroler wybiera dodatnie partie produktu według daty przyjęcia, potem rosnącego Id. Odpowiedź jest tekstowa. Formularz pokazuje sumę dostępnych sztuk z partii.
-- Historyczne notatki w docs, w tym instrukcje wdrożeniowe, mogą odnosić się do poprzedniego rozwiązania. WarehouseConsole pozostaje oddzielnym projektem z własną bazą.
+- `src/Warehouse.Api/Program.cs` resolves the path from appsettings.json relative to the Warehouse.slnx directory. Outside the local demo, use an absolute path in ConnectionStrings__WarehouseDb and prepare the database using migrations beforehand.
+- `Controllers/ItemsController.cs` handles /api/items and `Controllers/BatchController.cs` handles /api/Batch. GET returns a list, POST adds records, and PUT and DELETE accept /{id}. Item and Batch are in Models; DispatchRequest is in DTOs.
+- `src/Warehouse.Angular/src/app` contains the layout and routing in app.*, state and models in core, icons in shared and views in features. Styles are in src/styles.scss. Language and theme preferences are stored in localStorage.
+- The dashboard totals item quantities and values. The batch counter includes only records returned by the API. The /products and /batches views provide forms and tables. Adding a product with an identical name increases its quantity while retaining the existing price.
+- POST /api/Batch/wydanie accepts JSON `{"itemId":1,"quantity":2}`. The controller selects positive-quantity batches ordered by receipt date and then ascending Id. The response is text. The form shows the total units available in batches.
+- Historical notes in docs, including deployment instructions, may refer to the previous implementation. WarehouseConsole remains a separate project with its own database.
 
-## Testy
+## Tests
 
-Uruchom w katalogu głównym po instalacji npm. Na maszynie bez Chromium dla Playwright wykonaj w katalogu Angulara `npx.cmd playwright install chromium`.
+Run from the root directory after installing npm dependencies. On a machine without Chromium for Playwright, run `npx.cmd playwright install chromium` from the Angular directory.
 
 ```powershell
 dotnet restore Warehouse.slnx
@@ -49,12 +49,12 @@ npm.cmd test -- --watch=false
 npm.cmd run test:e2e
 ```
 
-Build rozwiązania tworzy też produkcyjny frontend. Sam frontend buduje `npm.cmd run build`. Test E2E uruchamia skompilowane API Debug i SPA na osobnych portach. Tworzy osobny plik test-results/UUID/warehouse-demo.db i zachowuje go do kontroli. Test wyłącza własne procesy w finally. Repozytorium nie zawiera projektu testowego .NET.
+Building the solution also builds the production frontend. To build the frontend alone, use `npm.cmd run build`. The E2E test runs the compiled Debug API and SPA on separate ports. It creates a separate test-results/UUID/warehouse-demo.db file and retains it for inspection. The test stops its own processes in finally. The repository does not contain a .NET test project.
 
-## Zasady pracy ze stanem magazynowym
+## Stock management rules
 
-Ilość produktu to suma ilości z jego partii. POST produktu z dodatnią ilością dodaje partię z bieżącą datą UTC. Przy edycji produktu podaj aktualny stan, zmianę ilości wykonaj w partiach. API odrzuca usunięcie produktu z partiami. Usunięcie partii zmniejsza stan o całą jej ilość. Wydanie FIFO działa w jednej transakcji.
+A product's quantity is the sum of its batch quantities. Posting a product with a positive quantity creates a batch with the current UTC date. When editing a product, supply its current stock level; make quantity changes through batches. The API rejects deleting a product that still has batches. Deleting a batch decreases stock by the full batch quantity. FIFO dispatch runs in a single transaction.
 
-Dane demonstracyjne obejmują 157 sztuk o wartości 25 350 zł według cen kartotekowych. Kosiarki mają dwie partie po 4 i 3 sztuki. Zestaw służy do ćwiczeń. Nie zaimportowano starych danych.
+The demo data includes 157 units valued at PLN 25,350 at catalogue prices. Lawn mowers have two batches of 4 and 3 units. This dataset is for practice. No original data was imported.
 
-Projekt lokalny. Przed wystawieniem na VPS ogranicz dostęp do API i strony, przygotuj trwałą bazę oraz kopie zapasowe. Aplikacja nie wymaga logowania.
+This is a local learning project. Before exposing it on a VPS, restrict access to the API and website, configure persistent database storage and prepare backups. The application does not require authentication.
