@@ -1,5 +1,8 @@
 # Warehouse
 
+> **Aktualnie rozwijana wersja: [Angular + ASP.NET Core + EF Core 10](../../tree/feature/ef-core-stock).**
+> Gałąź `main` zawiera wcześniejszą wersję z Blazor. Instrukcje poniżej dotyczą tej historycznej wersji; aktualny kod, instrukcje uruchomienia i testy znajdziesz na gałęzi [`feature/ef-core-stock`](../../tree/feature/ef-core-stock).
+
 Projekt edukacyjny systemu magazynowego z ASP.NET Core Web API, Blazor i SQLite. Łączy naukę C# z praktycznymi zagadnieniami magazynowymi: artykułami, partiami i wydawaniem towaru.
 
 ## Technologie
